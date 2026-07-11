@@ -17,7 +17,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 EXAMPLES = [
     "01_vectors.py",
     "02_matrix_ops.py",

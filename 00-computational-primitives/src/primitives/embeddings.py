@@ -58,7 +58,7 @@ def cosine_similarity(
 
     numerator = sum(
         x*y
-        for x,y in zip(a,b)
+        for x,y in zip(a, b, strict=True)
     )
 
     norm_a = sqrt(

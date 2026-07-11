@@ -40,8 +40,8 @@ Future (later commits)
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from math import sqrt
-from typing import Iterable
 
 from .vector import Vector
 
@@ -103,7 +103,7 @@ class Matrix:
     # Utilities
     # ------------------------------------------------------------------
 
-    def copy(self) -> "Matrix":
+    def copy(self) -> Matrix:
         return Matrix(self.to_list())
 
     def to_list(self) -> list[list[float]]:
@@ -116,7 +116,7 @@ class Matrix:
     # Validation
     # ------------------------------------------------------------------
 
-    def _same_shape(self, other: "Matrix") -> None:
+    def _same_shape(self, other: Matrix) -> None:
         if self.shape != other.shape:
             raise ValueError(
                 f"Shape mismatch: {self.shape} != {other.shape}"
@@ -132,27 +132,27 @@ class Matrix:
 
         return self.to_list() == other.to_list()
 
-    def __add__(self, other: "Matrix") -> "Matrix":
+    def __add__(self, other: Matrix) -> Matrix:
         self._same_shape(other)
 
         return Matrix(
             [
                 (a + b).to_list()
-                for a, b in zip(self._rows, other._rows)
+                for a, b in zip(self._rows, other._rows, strict=True)
             ]
         )
 
-    def __sub__(self, other: "Matrix") -> "Matrix":
+    def __sub__(self, other: Matrix) -> Matrix:
         self._same_shape(other)
 
         return Matrix(
             [
                 (a - b).to_list()
-                for a, b in zip(self._rows, other._rows)
+                for a, b in zip(self._rows, other._rows, strict=True)
             ]
         )
 
-    def __mul__(self, scalar: float) -> "Matrix":
+    def __mul__(self, scalar: float) -> Matrix:
         return Matrix(
             [
                 (row * scalar).to_list()
@@ -160,14 +160,14 @@ class Matrix:
             ]
         )
 
-    def __rmul__(self, scalar: float) -> "Matrix":
+    def __rmul__(self, scalar: float) -> Matrix:
         return self.__mul__(scalar)
 
     # ------------------------------------------------------------------
     # Matrix operations
     # ------------------------------------------------------------------
 
-    def transpose(self) -> "Matrix":
+    def transpose(self) -> Matrix:
         """
         Return Aᵀ.
         """
@@ -184,7 +184,7 @@ class Matrix:
         return Matrix(data)
 
     @property
-    def T(self) -> "Matrix":
+    def T(self) -> Matrix:
         return self.transpose()
 
     def matvec(self, vector: Vector) -> Vector:
@@ -205,7 +205,7 @@ class Matrix:
 
         return Vector(result)
 
-    def matmul(self, other: "Matrix") -> "Matrix":
+    def matmul(self, other: Matrix) -> Matrix:
         """
         Matrix multiplication.
 
@@ -231,7 +231,7 @@ class Matrix:
 
         return Matrix(result)
 
-    def __matmul__(self, other: "Matrix") -> "Matrix":
+    def __matmul__(self, other: Matrix) -> Matrix:
         return self.matmul(other)
 
     # ------------------------------------------------------------------
@@ -272,7 +272,7 @@ class Matrix:
     # ------------------------------------------------------------------
 
     @classmethod
-    def zeros(cls, rows: int, cols: int) -> "Matrix":
+    def zeros(cls, rows: int, cols: int) -> Matrix:
         if rows <= 0 or cols <= 0:
             raise ValueError(
                 "Dimensions must be positive."
@@ -286,7 +286,7 @@ class Matrix:
         )
 
     @classmethod
-    def identity(cls, size: int) -> "Matrix":
+    def identity(cls, size: int) -> Matrix:
         if size <= 0:
             raise ValueError(
                 "Size must be positive."

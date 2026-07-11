@@ -14,7 +14,7 @@ This module implements:
 
 from __future__ import annotations
 
-from math import sin, cos
+from math import cos, sin
 
 
 def sinusoidal_encoding(
@@ -88,6 +88,7 @@ def add_position(
         in zip(
             embedding,
             position_encoding,
+            strict=True,
         )
     ]
 

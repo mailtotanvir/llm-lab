@@ -124,7 +124,7 @@ def covariance(
 
     total = 0.0
 
-    for a, b in zip(x, y):
+    for a, b in zip(x, y, strict=True):
         total += (a - mx) * (b - my)
 
     return total / len(x)
@@ -200,6 +200,7 @@ def cross_entropy(
     for p, q in zip(
         true_distribution,
         predicted_distribution,
+        strict=True,
     ):
 
         if q <= 0:
@@ -232,7 +233,7 @@ def kl_divergence(
 
     total = 0.0
 
-    for px, qx in zip(p, q):
+    for px, qx in zip(p, q, strict=True):
 
         if px == 0:
             continue

@@ -34,7 +34,7 @@ Future extensions:
 
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
 
 class Tensor:
@@ -127,8 +127,8 @@ class Tensor:
 
     def __add__(
         self,
-        other: "Tensor",
-    ) -> "Tensor":
+        other: Tensor,
+    ) -> Tensor:
 
         if self.shape != other.shape:
             raise ValueError(
@@ -147,7 +147,7 @@ class Tensor:
     def __mul__(
         self,
         scalar: float,
-    ) -> "Tensor":
+    ) -> Tensor:
 
         return Tensor(
             self._elementwise(
@@ -183,7 +183,7 @@ class Tensor:
                         y,
                         operation,
                     )
-                    for x,y in zip(a,b)
+                    for x,y in zip(a, b, strict=True)
                 ]
 
             return [
@@ -212,7 +212,7 @@ class Tensor:
     def reshape(
         self,
         shape: tuple[int,...],
-    ) -> "Tensor":
+    ) -> Tensor:
 
         values = self.flatten()
 

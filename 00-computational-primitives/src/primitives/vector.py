@@ -42,8 +42,8 @@ matrices, tensors, embeddings, gradients, and attention.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from math import sqrt
-from typing import Iterable, Iterator
 
 
 class Vector:
@@ -91,7 +91,7 @@ class Vector:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _check_same_dimension(self, other: "Vector") -> None:
+    def _check_same_dimension(self, other: Vector) -> None:
         if len(self) != len(other):
             raise ValueError(
                 f"Dimension mismatch ({len(self)} != {len(other)})"
@@ -101,29 +101,29 @@ class Vector:
     # Basic arithmetic
     # ------------------------------------------------------------------
 
-    def __add__(self, other: "Vector") -> "Vector":
+    def __add__(self, other: Vector) -> Vector:
         self._check_same_dimension(other)
 
         return Vector(
             a + b
-            for a, b in zip(self, other)
+            for a, b in zip(self, other, strict=True)
         )
 
-    def __sub__(self, other: "Vector") -> "Vector":
+    def __sub__(self, other: Vector) -> Vector:
         self._check_same_dimension(other)
 
         return Vector(
             a - b
-            for a, b in zip(self, other)
+            for a, b in zip(self, other, strict=True)
         )
 
-    def __mul__(self, scalar: float) -> "Vector":
+    def __mul__(self, scalar: float) -> Vector:
         return Vector(v * float(scalar) for v in self)
 
-    def __rmul__(self, scalar: float) -> "Vector":
+    def __rmul__(self, scalar: float) -> Vector:
         return self.__mul__(scalar)
 
-    def __truediv__(self, scalar: float) -> "Vector":
+    def __truediv__(self, scalar: float) -> Vector:
         scalar = float(scalar)
 
         if scalar == 0:
@@ -146,14 +146,14 @@ class Vector:
 
         return all(
             abs(a - b) < tolerance
-            for a, b in zip(self, other)
+            for a, b in zip(self, other, strict=True)
         )
 
     # ------------------------------------------------------------------
     # Linear algebra
     # ------------------------------------------------------------------
 
-    def dot(self, other: "Vector") -> float:
+    def dot(self, other: Vector) -> float:
         """
         Dot product.
 
@@ -163,7 +163,7 @@ class Vector:
 
         total = 0.0
 
-        for a, b in zip(self, other):
+        for a, b in zip(self, other, strict=True):
             total += a * b
 
         return total
@@ -182,7 +182,7 @@ class Vector:
         """
         return sqrt(self.squared_norm())
 
-    def normalize(self) -> "Vector":
+    def normalize(self) -> Vector:
         """
         Unit vector.
 
@@ -197,7 +197,7 @@ class Vector:
 
         return self / magnitude
 
-    def cosine_similarity(self, other: "Vector") -> float:
+    def cosine_similarity(self, other: Vector) -> float:
         """
         cos(θ) = (v·w)/(||v|| ||w||)
         """
@@ -210,7 +210,7 @@ class Vector:
 
         return self.dot(other) / denominator
 
-    def distance(self, other: "Vector") -> float:
+    def distance(self, other: Vector) -> float:
         """
         Euclidean distance.
 
@@ -218,7 +218,7 @@ class Vector:
         """
         return (self - other).norm()
 
-    def projection(self, other: "Vector") -> "Vector":
+    def projection(self, other: Vector) -> Vector:
         """
         Projection of self onto other.
 
@@ -249,14 +249,14 @@ class Vector:
         """
         return list(self._values)
 
-    def copy(self) -> "Vector":
+    def copy(self) -> Vector:
         """
         Deep copy.
         """
         return Vector(self._values)
 
     @classmethod
-    def zeros(cls, dimension: int) -> "Vector":
+    def zeros(cls, dimension: int) -> Vector:
         """
         Construct the zero vector.
 
@@ -273,7 +273,7 @@ class Vector:
         return cls([0.0] * dimension)
 
     @classmethod
-    def ones(cls, dimension: int) -> "Vector":
+    def ones(cls, dimension: int) -> Vector:
         """
         Construct the all-ones vector.
         """
@@ -285,7 +285,7 @@ class Vector:
         return cls([1.0] * dimension)
 
     @classmethod
-    def basis(cls, dimension: int, index: int) -> "Vector":
+    def basis(cls, dimension: int, index: int) -> Vector:
         """
         Standard basis vector.
 

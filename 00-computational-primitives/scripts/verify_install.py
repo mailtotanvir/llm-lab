@@ -30,12 +30,12 @@ def main():
     )
 
 
-    from primitives.vector import Vector
-    from primitives.matrix import Matrix
-    from primitives.tensor import Tensor
-    from primitives.statistics import mean
-    from primitives.probability import softmax
     from primitives.autodiff import Value
+    from primitives.matrix import Matrix
+    from primitives.probability import softmax
+    from primitives.statistics import mean
+    from primitives.tensor import Tensor
+    from primitives.vector import Vector
 
 
     print(

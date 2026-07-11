@@ -7,7 +7,6 @@ The goal is not testing individual equations,
 but checking the learning pipeline.
 """
 
-import pytest
 
 from primitives.attention import attention
 from primitives.autodiff import Value

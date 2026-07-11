@@ -33,7 +33,6 @@ from __future__ import annotations
 
 from math import sqrt
 
-from .matrix import Matrix
 from .probability import softmax
 
 
@@ -58,7 +57,7 @@ def dot(
 
     return sum(
         x*y
-        for x,y in zip(a,b)
+        for x,y in zip(a, b, strict=True)
     )
 
 
