@@ -1,0 +1,20 @@
+[project]
+name = "mini-deep-learning-framework"
+version = "0.1.0"
+description = "Phase-1 of the LLM Lab"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+]
