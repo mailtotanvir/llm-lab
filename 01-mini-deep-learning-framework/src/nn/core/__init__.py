@@ -11,3 +11,5 @@ __all__ = [
     "Value",
     "TensorValue",
 ]
+
+from .sequential import Sequential

@@ -1,57 +1,154 @@
-"""Composable neural network module."""
+"""Base neural network module."""
 
 from __future__ import annotations
 
-from typing import Iterator
+from typing import Any
 
 from .parameter import Parameter
 
 
 class Module:
-    """Base class for neural network modules."""
+    """
+    Base class for neural network modules.
 
-    training: bool = True
+    Tracks:
+    - parameters
+    - child modules
+    - training mode
+    """
 
-    def parameters(self) -> Iterator[Parameter]:
-        for _, parameter in self.named_parameters():
-            yield parameter
+    def _ensure_initialized(self) -> None:
 
-    def named_parameters(
+        if not hasattr(self, "_parameters"):
+            self._parameters = {}
+
+        if not hasattr(self, "_modules"):
+            self._modules = {}
+
+        if not hasattr(self, "training"):
+            object.__setattr__(
+                self,
+                "training",
+                True,
+            )
+
+    def __setattr__(
         self,
-        prefix: str = "",
-    ) -> Iterator[tuple[str, Parameter]]:
+        name: str,
+        value: Any,
+    ) -> None:
 
-        for name, value in self.__dict__.items():
-            full_name = f"{prefix}.{name}" if prefix else name
+        if name.startswith("_"):
+            object.__setattr__(
+                self,
+                name,
+                value,
+            )
 
-            if isinstance(value, Parameter):
-                yield full_name, value
+            return
 
-            elif isinstance(value, Module):
-                yield from value.named_parameters(full_name)
+        self._ensure_initialized()
 
-            elif isinstance(value, (list, tuple)):
-                for i, item in enumerate(value):
-                    item_name = f"{full_name}.{i}"
+        if isinstance(value, Parameter):
+            self._parameters[name] = value
 
-                    if isinstance(item, Parameter):
-                        yield item_name, item
+        elif isinstance(value, Module):
+            self._modules[name] = value
 
-                    elif isinstance(item, Module):
-                        yield from item.named_parameters(item_name)
+        object.__setattr__(
+            self,
+            name,
+            value,
+        )
 
-    def zero_grad(self) -> None:
+    def parameters(self):
+
+        self._ensure_initialized()
+
+        params = []
+
+        params.extend(self._parameters.values())
+
+        for module in self._modules.values():
+            params.extend(module.parameters())
+
+        return params
+
+    def zero_grad(self):
+
         for parameter in self.parameters():
-            parameter.zero_grad()
+            if parameter.grad is not None:
+                parameter.grad[...] = 0.0
 
-    def train(self) -> None:
+    def state_dict(self):
+        """
+        Return serializable model weights.
+        """
+
+        state = {}
+
+        for name, parameter in self._parameters.items():
+            state[name] = parameter.data.copy()
+
+        for name, module in self._modules.items():
+            child_state = module.state_dict()
+
+            for key, value in child_state.items():
+                state[f"{name}.{key}"] = value
+
+        return state
+
+    def load_state_dict(
+        self,
+        state,
+    ):
+        """
+        Restore model weights.
+        """
+
+        for name, parameter in self._parameters.items():
+            parameter.data[...] = state[name]
+
+        for name, module in self._modules.items():
+            prefix = f"{name}."
+
+            child_state = {
+                key[len(prefix) :]: value
+                for key, value in state.items()
+                if key.startswith(prefix)
+            }
+
+            module.load_state_dict(child_state)
+
+    def train(self):
+
         self.training = True
 
-    def eval(self) -> None:
+        for module in self._modules.values():
+            module.train()
+
+    def eval(self):
+
         self.training = False
 
-    def __call__(self, *args, **kwargs):
-        return self.forward(*args, **kwargs)
+        for module in self._modules.values():
+            module.eval()
 
-    def forward(self, *args, **kwargs):
+    def __call__(
+        self,
+        *args,
+        **kwargs,
+    ):
+
+        return self.forward(
+            *args,
+            **kwargs,
+        )
+
+    def forward(
+        self,
+        *args,
+        **kwargs,
+    ):
+
         raise NotImplementedError

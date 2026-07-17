@@ -1,6 +1,7 @@
 """Phase-1 validation lab.
 
-Train a tiny neural network on XOR.
+Train a tiny neural network on XOR
+using the framework abstractions.
 """
 
 from __future__ import annotations
@@ -10,11 +11,40 @@ import numpy as np
 from nn import (
     SGD,
     BinaryCrossEntropy,
+    DataLoader,
+    Dataset,
+    Evaluator,
     Linear,
+    Sequential,
     Sigmoid,
     Tanh,
-    TensorValue,
+    Trainer,
 )
+
+
+class XORDataset(Dataset):
+    def __init__(
+        self,
+        x,
+        y,
+    ):
+
+        self.x = x
+        self.y = y
+
+    def __len__(self):
+
+        return len(self.x)
+
+    def __getitem__(
+        self,
+        index,
+    ):
+
+        return (
+            self.x[index],
+            self.y[index],
+        )
 
 
 def main():
@@ -41,67 +71,61 @@ def main():
         dtype=float,
     )
 
-    layer1 = Linear(
-        2,
-        4,
+    model = Sequential(
+        Linear(2, 4),
+        Tanh(),
+        Linear(4, 1),
+        Sigmoid(),
     )
-
-    activation = Tanh()
-
-    layer2 = Linear(
-        4,
-        1,
-    )
-
-    output_activation = Sigmoid()
-
-    parameters = [
-        *layer1.parameters(),
-        *layer2.parameters(),
-    ]
 
     optimizer = SGD(
-        parameters,
+        model.parameters(),
         lr=0.1,
     )
 
-    loss_fn = BinaryCrossEntropy()
+    trainer = Trainer(
+        model=model,
+        loss_fn=BinaryCrossEntropy(),
+        optimizer=optimizer,
+    )
 
-    for epoch in range(1000):
-        optimizer.zero_grad()
+    dataset = XORDataset(
+        x,
+        y,
+    )
 
-        prediction = layer2(activation(layer1(TensorValue(x))))
+    loader = DataLoader(
+        dataset,
+        batch_size=4,
+        shuffle=True,
+    )
 
-        prediction = output_activation(prediction)
+    result = trainer.fit(
+        loader,
+        epochs=1000,
+    )
 
-        loss = loss_fn(
-            prediction,
-            y,
+    for i in range(0, 1000, 100):
+        print(
+            i,
+            result.losses[i],
         )
-
-        loss.backward()
-
-        for parameter in parameters:
-            parameter.sync_grad()
-
-        optimizer.step()
-
-        for parameter in parameters:
-            parameter.tensor.data = parameter.data.copy()
-
-        if epoch % 100 == 0:
-            print(
-                epoch,
-                float(loss.data),
-            )
 
     print("\nPredictions:")
 
-    final = layer2(activation(layer1(TensorValue(x))))
+    evaluator = Evaluator(model)
 
-    final = output_activation(final)
+    print(
+        "\nAccuracy:",
+        evaluator.accuracy(
+            x,
+            y,
+        ),
+    )
 
-    print(final.data)
+    print("\nPredictions:")
+
+    print(evaluator.predict(x))
 
 
 if __name__ == "__main__":
